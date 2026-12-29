@@ -14,7 +14,11 @@ test("HTML insertion preserves the existing editor body attributes and head styl
   const result = ReplyCore.prepareInsertion(details, "A new paragraph.", null, "new-reply");
   // Thunderbird assigns update.body to editor.document.documentElement.innerHTML.
   const editor = parse(details.body);
-  editor.documentElement.innerHTML = result.update.body;
+  editor.documentElement.innerHTML = require("dompurify")(new JSDOM("").window).sanitize(result.update.body, {
+    WHOLE_DOCUMENT: true,
+    ADD_TAGS: ["style"],
+    ADD_ATTR: ["style"]
+  });
   assert.equal(editor.body.getAttribute("style"), "color: red");
   assert.equal(editor.body.getAttribute("dir"), "rtl");
   assert.equal(editor.head.querySelector("style")?.textContent, "p { font-family: Georgia; }");
